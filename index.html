@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алтын сандық - Жылдамдық жарысы</title>
+    <style>
+        /* НЕГІЗГІ ДИЗАЙН ЖӘНЕ ТҮСТЕР */
+        :root {
+            --bg-color: #F9F6F0; 
+            --gold-color: #F5A623; 
+            --green-color: #27AE60;
+            --red-color: #E74C3C;
+            --text-dark: #2C3E50;
+            --text-light: #FFFFFF;
+            
+            /* Ойыншылар түстері */
+            --p1-color: #4A90E2; /* Көк */
+            --p2-color: #27AE60; /* Жасыл */
+            --p3-color: #9B59B6; /* Күлгін */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, #fffdec, transparent);
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--gold-color);
+            color: var(--text-light);
+            text-align: center;
+            padding: 15px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* БАПТАУ ЭКРАНЫ */
+        #setup-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+
+        .player-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            min-width: 250px;
+        }
+
+        .player-btns button {
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;
+        }
+
+        .player-btns button:nth-child(1) { background-color: var(--p1-color); box-shadow: 0 5px 0 #2E86C1; }
+        .player-btns button:nth-child(2) { background-color: var(--p2-color); box-shadow: 0 5px 0 #1E8449; }
+        .player-btns button:nth-child(3) { background-color: var(--p3-color); box-shadow: 0 5px 0 #7D3C98; }
+
+        .player-btns button:active {
+            transform: translateY(5px);
+            box-shadow: none !important;
+        }
+
+        /* ОЙЫН АЙМАҒЫ (ЖАРЫС) */
+        #game-board {
+            display: none;
+            width: 95%;
+            max-width: 1200px;
+            gap: 15px;
+            justify-content: center;
+            align-items: stretch;
+            flex-wrap: nowrap;
+        }
+
+        .player-column {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            border-top: 10px solid;
+            transition: opacity 0.3s;
+        }
+
+        .player-column.disabled {
+            opacity: 0.6;
+            pointer-events: none;
+            background-color: #FDEDEC; /* Аздап қызыл фон (қате жауап үшін) */
+        }
+
+        .player-header {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 20px;
+            background-color: #E5E7EB;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 0;
+            left: 0;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 20px;
+            color: #333;
+        }
+
+        .word-card {
+            background-color: var(--bg-color);
+            border: 3px dashed var(--gold-color);
+            border-radius: 15px;
+            width: 100%;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            padding: 10px;
+        }
+
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .action-btn {
+            background-color: var(--gold-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #D68910;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-btn.dara-btn { background-color: #34495E; box-shadow: 0 5px 0 #2C3E50; }
+        .action-btn.kurdeli-btn { background-color: var(--gold-color); box-shadow: 0 5px 0 #D68910; }
+
+        .action-btn:active {
+            transform: translateY(5px);
+            box-shadow: none !important;
+        }
+
+        .feedback-icon {
+            position: absolute;
+            top: 40%;
+            font-size: 80px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 5;
+        }
+        
+        /* ҚОРЫТЫНДЫ ЭКРАН */
+        #end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-top: 20px;
+            z-index: 20;
+        }
+
+        #winner-title {
+            font-size: 40px;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-15px); }
+        }
+
+        .restart-btn {
+            background-color: var(--green-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #1E8449;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            #game-board { flex-direction: column; }
+            .word-card { height: 80px; font-size: 24px; }
+            .action-btns { flex-direction: row; }
+            .action-btn { flex: 1; font-size: 14px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>✨ Алтын сандық - Бәйге ✨</h1>
+    </header>
+
+    <!-- БАПТАУ ЭКРАНЫ -->
+    <div id="setup-screen">
+        <h2>Жарысқа неше ойыншы қатысады?</h2>
+        <p style="color: #7f8c8d; text-align: center;">Кім бірінші 10 сұраққа дұрыс жауап берсе, сол жеңеді!</p>
+        <div class="player-btns">
+            <button onclick="startGame(1)">1 Ойыншы 👤</button>
+            <button onclick="startGame(2)">2 Ойыншы 👥</button>
+            <button onclick="startGame(3)">3 Ойыншы 👨‍👩‍👦</button>
+        </div>
+    </div>
+
+    <!-- ОЙЫН АЙМАҒЫ (Динамикалық түрде құралады) -->
+    <div id="game-board"></div>
+
+    <!-- ҚОРЫТЫНДЫ ЭКРАН -->
+    <div id="end-screen">
+        <div id="winner-title">🏆 Жеңімпаз: 1-ойыншы!</div>
+        <p>Жарайсың! Сен ең жылдам әрі ең білімдісің!</p>
+        <button class="restart-btn" onclick="showSetup()">Жаңа ойын 🔄</button>
+    </div>
+
+    <script>
+        /* Сұрақтар қоры. Ойыншыларға кездейсоқ шығып отырады */
+        const questionsDB = [
+            { word: "Оқыды", answer: "dara" },
+            { word: "Ойнап жүр", answer: "kurdeli" },
+            { word: "Келді", answer: "dara" },
+            { word: "Бара жатыр", answer: "kurdeli" },
+            { word: "Секірді", answer: "dara" },
+            { word: "Ұйықтап қалды", answer: "kurdeli" },
+            { word: "Жазды", answer: "dara" },
+            { word: "Күліп жіберді", answer: "kurdeli" },
+            { word: "Көрді", answer: "dara" },
+            { word: "Айтып тұр", answer: "kurdeli" },
+            { word: "Жүгірді", answer: "dara" },
+            { word: "Жылап отыр", answer: "kurdeli" },
+            { word: "Күтті", answer: "dara" },
+            { word: "Ұшып келді", answer: "kurdeli" },
+            { word: "Биледі", answer: "dara" },
+            { word: "Ашып қойды", answer: "kurdeli" },
+            { word: "Сөйледі", answer: "dara" },
+            { word: "Отыра қалды", answer: "kurdeli" },
+            { word: "Кетті", answer: "dara" },
+            { word: "Жұмыс істеді", answer: "kurdeli" }
+        ];
+
+        const WINNING_SCORE = 10;
+        let players = [];
+        let gameActive = false;
+
+        const colors = ['var(--p1-color)', 'var(--p2-color)', 'var(--p3-color)'];
+        const names = ['1-Ойыншы', '2-Ойыншы', '3-Ойыншы'];
+
+        function showSetup() {
+            document.getElementById('setup-screen').style.display = 'flex';
+            document.getElementById('game-board').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'none';
+        }
+
+        // Кездейсоқ сұрақ алу
+        function getRandomQuestion() {
+            return questionsDB[Math.floor(Math.random() * questionsDB.length)];
+        }
+
+        // Ойынды бастау (Ойыншылар бағандарын құру)
+        function startGame(playerCount) {
+            players = [];
+            const board = document.getElementById('game-board');
+            board.innerHTML = ''; // Тақтаны тазарту
+
+            for(let i = 0; i < playerCount; i++) {
+                players.push({
+                    id: i,
+                    name: names[i],
+                    color: colors[i],
+                    score: 0,
+                    currentQ: getRandomQuestion()
+                });
+
+                // Әр ойыншыға арнап HTML бағанын (колонка) жасау
+                const col = document.createElement('div');
+                col.className = 'player-column';
+                col.id = `player-col-${i}`;
+                col.style.borderColor = colors[i];
+                
+                col.innerHTML = `
+                    <div class="player-header" style="color: ${colors[i]}">${names[i]}</div>
+                    
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar-${i}" style="background-color: ${colors[i]};"></div>
+                        <div class="progress-text" id="progress-text-${i}">0 / ${WINNING_SCORE}</div>
+                    </div>
+
+                    <div class="word-card" id="word-${i}">
+                        ${players[i].currentQ.word}
+                    </div>
+
+                    <div class="action-btns">
+                        <button class="action-btn dara-btn" onclick="handleAnswer(${i}, 'dara')">📦 Дара</button>
+                        <button class="action-btn kurdeli-btn" onclick="handleAnswer(${i}, 'kurdeli')">🧰 Күрделі</button>
+                    </div>
+
+                    <div class="feedback-icon" id="feedback-${i}"></div>
+                `;
+                
+                board.appendChild(col);
+            }
+
+            document.getElementById('setup-screen').style.display = 'none';
+            board.style.display = 'flex';
+            gameActive = true;
+        }
+
+        // Жауапты өңдеу
+        function handleAnswer(playerId, selectedType) {
+            if(!gameActive) return;
+
+            const player = players[playerId];
+            const colElement = document.getElementById(`player-col-${playerId}`);
+            const feedbackElement = document.getElementById(`feedback-${playerId}`);
+            const wordElement = document.getElementById(`word-${playerId}`);
+            const isCorrect = (selectedType === player.currentQ.answer);
+
+            if (isCorrect) {
+                // Дұрыс жауап
+                player.score++;
+                updateProgress(playerId);
+                showFeedback(feedbackElement, '✅', '#27AE60');
+                
+                // Жеңісті тексеру
+                if(player.score >= WINNING_SCORE) {
+                    endGame(player);
+                    return;
+                }
+
+                // Келесі сұраққа өту
+                nextQuestion(playerId);
+
+            } else {
+                // Қате жауап (Айыппұл)
+                showFeedback(feedbackElement, '❌', '#E74C3C');
+                
+                // Бағанды бұғаттау (1.5 секундқа)
+                colElement.classList.add('disabled');
+                wordElement.textContent = "Қате!";
+                wordElement.style.color = "red";
+                
+                setTimeout(() => {
+                    colElement.classList.remove('disabled');
+                    wordElement.style.color = "var(--text-dark)";
+                    nextQuestion(playerId); // Қатеден кейін жаңа сұрақ береміз
+                }, 1500);
+            }
+        }
+
+        // Келесі сұрақты жүктеу
+        function nextQuestion(playerId) {
+            players[playerId].currentQ = getRandomQuestion();
+            document.getElementById(`word-${playerId}`).textContent = players[playerId].currentQ.word;
+        }
+
+        // Прогресс жолағын жаңарту
+        function updateProgress(playerId) {
+            const player = players[playerId];
+            const percent = (player.score / WINNING_SCORE) * 100;
+            
+            document.getElementById(`progress-bar-${playerId}`).style.width = `${percent}%`;
+            document.getElementById(`progress-text-${playerId}`).textContent = `${player.score} / ${WINNING_SCORE}`;
+        }
+
+        // Дұрыс/Бұрыс анимациясы
+        function showFeedback(element, text, color) {
+            element.textContent = text;
+            element.style.opacity = '1';
+            element.style.transform = 'translateY(-20px) scale(1.2)';
+            
+            setTimeout(() => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(0) scale(1)';
+            }, 500);
+        }
+
+        // Ойынды аяқтау (біреу 10 ұпай жинағанда)
+        function endGame(winnerPlayer) {
+            gameActive = false;
+            
+            setTimeout(() => {
+                document.getElementById('game-board').style.display = 'none';
+                const endScreen = document.getElementById('end-screen');
+                const winnerTitle = document.getElementById('winner-title');
+                
+                winnerTitle.innerHTML = `🏆 Жеңімпаз: ${winnerPlayer.name}!`;
+                winnerTitle.style.color = winnerPlayer.color;
+                
+                endScreen.style.display = 'flex';
+            }, 500);
+        }
+
+    </script>
+</body>
+</html>
